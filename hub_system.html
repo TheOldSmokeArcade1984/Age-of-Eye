@@ -247,7 +247,7 @@
             .blink-text, .cursor-blink, .tap-text { animation: none !important; opacity: 1 !important; }
         }
   </style>
-<script src="ageofeye-progress.js"></script>
+<script src="ageofeye-progress.js?v=4"></script>
 </head>
 <body>
 <div class="crt-layer"></div>
@@ -557,6 +557,8 @@ const I18N = {
 };
 
 let lang = AOE_PROGRESS.getLang(Object.keys(I18N));
+// Scelta esplicita prima di costruire la tabella dei punteggi.
+AOE_PROGRESS.offerLegacyImport(lang);
 function t(key){ return (I18N[lang] && I18N[lang][key]) || I18N.en?.[key] || key; }
 
 const meta = {
@@ -575,12 +577,12 @@ const meta = {
 };
 
 const hi = {};
-function getHi(key) { try { return +(localStorage.getItem(key) || 0); } catch(e) { return 0; } }
+function getHi(key) { try { return +(AOE_PROGRESS.read(key) || 0); } catch(e) { return 0; } }
 Object.keys(meta).forEach(k => hi[k] = getHi(meta[k].key));
 
 function saveHi(k,v){ 
   hi[k] = Math.max(hi[k] || 0, Math.floor(v)); 
-  try { localStorage.setItem(meta[k].key, String(hi[k])); } catch(e) {}
+  try { AOE_PROGRESS.write(meta[k].key, String(hi[k])); } catch(e) {}
   renderGrid(); renderQuickList(); 
   updateProgressStatus(); // <-- NUOVA RIGA
 }
@@ -630,6 +632,7 @@ function applyLanguage(){
   set("lblPhase1","ph1"); set("lblPhase2","ph2"); set("lblPhase3","ph3"); set("homeDesc","hd");
 const pN = {it:["Percorso del Cavaliere","Spettro Neon","Settore Zero"],en:["Knight's Tour","Neon Specter","Sector Zero"],es:["Tour del Caballo","Espectro Neón","Sector Cero"],fr:["Tour du Cavalier","Spectre Néon","Secteur Zéro"],de:["Springer-Tour","Neon-Gespenst","Sektor Null"],ja:["騎士の巡回","ネオンスペクター","セクターゼロ"],zh:["骑士巡游","霓虹幽灵","零扇区"]}[lang] || ["Knight's Tour","Neon Specter","Sector Zero"];
 $("goKnightsTour").textContent = pN[0]; $("goNeonSpecter").textContent = pN[1]; $("goNullSector").textContent = pN[2];
+  $("privacyP1").textContent = AOE_PROGRESS.storageText(lang).scope;
   set("goPrivacy","privacy"); set("privacyTitleScreen","privacy");
   const sys = $("systemStatus"); if(sys) sys.textContent = (typeof AOE_PROGRESS !== 'undefined' && AOE_PROGRESS.isCoreUnlocked()) ? t("stCore") : t("stOk");
   renderGrid(); renderQuickList(); applyMode(); updateProgressStatus();
@@ -638,9 +641,9 @@ $("goKnightsTour").textContent = pN[0]; $("goNeonSpecter").textContent = pN[1]; 
 const isTouchDevice = matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 
 // Correzione rimozione classe mode-tv forzata da vecchi localStorage
-let deviceMode = localStorage.getItem("sa-mode");
+let deviceMode = AOE_PROGRESS.read("sa-mode");
 if (deviceMode === "tv" || !deviceMode) deviceMode = isTouchDevice ? "mobile" : "pc";
-localStorage.setItem("sa-mode", deviceMode);
+AOE_PROGRESS.write("sa-mode", deviceMode);
 
 function applyMode(){
   document.body.classList.remove("mode-pc","mode-mobile","touch","mode-tv");
@@ -658,7 +661,7 @@ function applyMode(){
 document.querySelectorAll("#modeGrid .lang-option").forEach(btn => {
   btn.addEventListener("click", () => {
     deviceMode = btn.dataset.mode;
-    localStorage.setItem("sa-mode", deviceMode);
+    AOE_PROGRESS.write("sa-mode", deviceMode);
     applyMode();
     updateMobileGameLock(screens.game.classList.contains("active") ? "game" : "home");
   });
@@ -747,15 +750,10 @@ $("goNeonSpecter").onclick = () => attemptModuleAccess("infilt_protocol.html");
 $("goKnightsTour").onclick = () => attemptModuleAccess("knights_tour.html");
 $("goNullSector").onclick = () => attemptModuleAccess("null_sector.html");
 
-$("resetData").onclick = () => { 
-  if (typeof AOE_PROGRESS !== 'undefined' && typeof AOE_PROGRESS.wipeAll === 'function') {
-    AOE_PROGRESS.wipeAll();
-  } else {
-    Object.keys(localStorage).forEach(key => {
-        if (key.startsWith('sa-') || key.startsWith('knight') || key.startsWith('ageOfEye')) {
-            localStorage.removeItem(key);
-        }
-    });
+$("resetData").onclick = () => {
+  if (!AOE_PROGRESS.wipeAll()) {
+    window.alert(AOE_PROGRESS.storageText(lang).error);
+    return;
   }
   Object.keys(hi).forEach(k => hi[k] = 0);
   renderGrid(); 

@@ -213,7 +213,7 @@
             .blink-text, .cursor-blink, .tap-text { animation: none !important; opacity: 1 !important; }
         }
     </style>
-<script src="ageofeye-progress.js"></script>
+<script src="ageofeye-progress.js?v=4"></script>
 <script>
     // GATE DI SICUREZZA: Il Ministero è severo anche sul corridoio
     if (typeof AOE_PROGRESS !== 'undefined' && !AOE_PROGRESS.areAllHubNodesCompleted()) {
@@ -571,7 +571,11 @@
             { id: "tokyo_grid", name: "SECTOR B", level: 2, x: 300, y: 120, startX: 250, startY: 350, baseLat: 35.6762, baseLon: 139.6503, walls: [[160,290,1140,25],[160,726,1140,25],[160,290,25,436],[1275,290,25,461], [350,290,25,250], [1050,500,25,250], [600,480,300,25]], enemySpawns: [{x:450,y:400,speed:1.6},{x:1100,y:600,speed:1.7},{x:750,y:350,speed:1.8}], objectiveSpawns: [{x:280,y:650},{x:1200,y:350},{x:600,y:650},{x:900,y:400}] },
             { id: "neo_venice", name: "SECTOR C", level: 3, x: 450, y: 240, startX: 730, startY: 500, baseLat: 45.4408, baseLon: 12.3155, walls: [[160,290,1140,25],[160,726,1140,25],[160,290,25,436],[1275,290,25,461], [400,400,200,200], [850,400,200,200]], enemySpawns: [{x:250,y:500,speed:1.9},{x:1200,y:500,speed:1.9},{x:730,y:350,speed:2.0},{x:730,y:650,speed:2.0}], objectiveSpawns: [{x:500,y:350},{x:950,y:650},{x:500,y:650},{x:950,y:350},{x:250,y:350}] }
         ];
-        let completedCities = JSON.parse(localStorage.getItem('ageOfEye_memoryCities') || '[]');
+        let completedCities = [];
+        try {
+            const saved = JSON.parse(AOE_PROGRESS.read('ageOfEye_memoryCities'));
+            if (Array.isArray(saved)) completedCities = cities.filter(c => saved.includes(c.id)).map(c => c.id);
+        } catch { /* I dati illeggibili non devono impedire l’avvio. */ }
 
         let typeInterval;
         let isTyping = false;
@@ -946,7 +950,7 @@
 		if (!completedCities.includes(currentCity.id)) {
                 completedCities.push(currentCity.id);
             }
-                localStorage.setItem('ageOfEye_memoryCities', JSON.stringify(completedCities));
+                AOE_PROGRESS.write('ageOfEye_memoryCities', JSON.stringify(completedCities));
                 if (typeof AOE_PROGRESS !== 'undefined') AOE_PROGRESS.markComplete('memory');
             }
         }

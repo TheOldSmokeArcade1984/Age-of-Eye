@@ -184,10 +184,10 @@
         .cube-spinner, .inner-pyramid, #fin_totem-spinner { animation: none !important; }
     }
     </style>
-<script src="ageofeye-progress.js"></script>
+<script src="ageofeye-progress.js?v=4"></script>
 <script>
     // GATE DI SICUREZZA: Blocco prima del rendering
-    if (typeof AOE_PROGRESS !== 'undefined' && !AOE_PROGRESS.isCoreUnlocked() && localStorage.getItem('ageOfEye_wiped') !== 'true') {
+    if (typeof AOE_PROGRESS !== 'undefined' && !AOE_PROGRESS.isCoreUnlocked() && AOE_PROGRESS.read('ageOfEye_wiped') !== 'true') {
     window.location.href = 'hub_system.html';
 }
 </script>

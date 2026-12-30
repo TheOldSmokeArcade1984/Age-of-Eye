@@ -266,7 +266,7 @@
             #the-eye-bg, .cube.drawing .faces-wrapper, .core, .draw-stroke, .alert-box { animation: none !important; }
         }
     </style>
-<script src="ageofeye-progress.js"></script>
+<script src="ageofeye-progress.js?v=4"></script>
 <script>
     if (typeof AOE_PROGRESS !== 'undefined' && !AOE_PROGRESS.isCoreUnlocked()) {
         window.location.href = 'hub_system.html';
@@ -527,7 +527,7 @@
                 if(el('core_insult-btn')) el('core_insult-btn').textContent = t.insultBtn;
 
                 if(el('core_wipe-title')) el('core_wipe-title').textContent = t.wipeTitle;
-                if(el('core_wipe-desc')) el('core_wipe-desc').textContent = t.wipeDesc;
+                if(el('core_wipe-desc')) el('core_wipe-desc').textContent = t.wipeDesc + ' ' + AOE_PROGRESS.storageText(globalLang).scope;
                 if(el('core_wipe-btn')) el('core_wipe-btn').textContent = t.wipeBtn;
             },
             bindEvents() {
@@ -941,17 +941,11 @@ outputEl.append(`: ${randInsult}`);
 
             executeWipe() {
                 sysAudio.playTone(50, 'sawtooth', 2, 0.5);
-    try { 
-    // Rimuove solo le chiavi associate al gioco, preservando lo storage di altri siti
-    Object.keys(localStorage).forEach(key => {
-        if (key.startsWith('sa-') || key.startsWith('knight') || key.startsWith('ageOfEye')) {
-            localStorage.removeItem(key);
-        }
-    });
-    localStorage.setItem('ageOfEye_wiped', 'true');
-    AOE_PROGRESS.setLang(globalLang);
-} catch(e) {}
-                
+                if (!AOE_PROGRESS.wipeAll(true)) {
+                    window.alert(AOE_PROGRESS.storageText(globalLang).error);
+                    return;
+                }
+
                 const t = this.i18n[globalLang] || this.i18n['en'];
                 const alertBox = document.getElementById('core_final-alert-box');
                 alertBox.style.borderColor = "var(--ph-main)";

@@ -213,7 +213,7 @@
             .blink-text, .cursor-blink, .tap-text { animation: none !important; opacity: 1 !important; }
         }
     </style>
-<script src="ageofeye-progress.js"></script>
+<script src="ageofeye-progress.js?v=4"></script>
 <script>
     // GATE DI SICUREZZA: Il Ministero è severo anche sul corridoio
     if (typeof AOE_PROGRESS !== 'undefined' && !AOE_PROGRESS.areAllHubNodesCompleted()) {
@@ -320,7 +320,7 @@
         }
         function animate() { drawMatrix(); requestAnimationFrame(animate); } resizeCanvas(); animate();
 
-        let board = Array(10).fill().map(() => Array(10).fill(0)); let moveNumber = 0; let knightPos = { row: -1, col: -1 }; let history = []; let bestScore = localStorage.getItem('knightTourBest') || 0; let hasSavedGame = false;
+        let board = Array(10).fill().map(() => Array(10).fill(0)); let moveNumber = 0; let knightPos = { row: -1, col: -1 }; let history = []; let bestScore = AOE_PROGRESS.read('knightTourBest') || 0; let hasSavedGame = false;
         const deltas = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
         let currentCameraZRot = 45;
 	const diffTargets = [40, 75, 100];
@@ -349,7 +349,7 @@
         let currentLang = AOE_PROGRESS.getLang(Object.keys(translations));
 
         function checkSavedGame() {
-            const savedData = localStorage.getItem('knightTourSave');
+            const savedData = AOE_PROGRESS.read('knightTourSave');
             if (savedData) { try { const parsed = JSON.parse(savedData); if (parsed.history && parsed.history.length > 0 && parsed.moveNumber < 100) { hasSavedGame = true; return; } } catch(e) {} } hasSavedGame = false;
         }
 
@@ -379,12 +379,12 @@
         }
 
         function saveGame() {
-            const state = { board, history, moveNumber, knightPos }; localStorage.setItem('knightTourSave', JSON.stringify(state));
-            if (moveNumber > bestScore) { bestScore = moveNumber; localStorage.setItem('knightTourBest', bestScore); if (currentLang) document.getElementById('best-score-display').textContent = `${translations[currentLang].bestTour}: ${bestScore}`; }
+            const state = { board, history, moveNumber, knightPos }; AOE_PROGRESS.write('knightTourSave', JSON.stringify(state));
+            if (moveNumber > bestScore) { bestScore = moveNumber; AOE_PROGRESS.write('knightTourBest', bestScore); if (currentLang) document.getElementById('best-score-display').textContent = `${translations[currentLang].bestTour}: ${bestScore}`; }
         }
 
         function loadSavedGame() {
-            const savedData = localStorage.getItem('knightTourSave');
+            const savedData = AOE_PROGRESS.read('knightTourSave');
             if (savedData) { const state = JSON.parse(savedData); board = state.board; history = state.history; moveNumber = state.moveNumber; knightPos = state.knightPos; createBoards(); renderBoard(); document.getElementById('current-move').textContent = String(moveNumber).padStart(2, '0'); document.getElementById('status').textContent = ''; return true; } return false;
         }
 
@@ -420,7 +420,7 @@
  if (moveNumber >= diffTargets[diffIndex]) { 
                     document.getElementById('status').textContent = t.statusComplete; 
                     playRetroBeep(1380, 400, 0.25, 'sine'); 
-                    localStorage.removeItem('knightTourSave'); 
+                    AOE_PROGRESS.remove('knightTourSave'); 
                     hasSavedGame = false; 
                     if (typeof AOE_PROGRESS !== 'undefined') AOE_PROGRESS.markComplete('knight');
                 } else { 
@@ -610,7 +610,7 @@
         function newGame() {
             const t = translations[currentLang]; board = Array(10).fill().map(() => Array(10).fill(0));
             moveNumber = 0; knightPos = { row: -1, col: -1 }; history = []; 
-            localStorage.removeItem('knightTourSave'); hasSavedGame = false; updateUITexts();
+            AOE_PROGRESS.remove('knightTourSave'); hasSavedGame = false; updateUITexts();
             createBoards(); renderBoard(); document.getElementById('current-move').textContent = '00'; document.getElementById('status').textContent = t.statusNew;
         }
 
